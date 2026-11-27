@@ -3,8 +3,11 @@
 The ROS 2 Humble `ppb_vision` graph implements camera capture/CameraInfo,
 synchronized 2D/3D detections, health/watchdogs and a separate ROS-to-TCP
 observation bridge. See [ROS setup](../camera/ROS2.md).
-The camera capture/detection and observation sender exist. ESP32 reception,
-sensor telemetry, motor commands and integrated control are **still to implement**.
+The camera capture/detection and observation sender exist. Standalone
+[ESP32-S3 motor bench firmware](../dc_motor_control/README.md) provides local USB
+keyboard commands and encoder telemetry using ESP-IDF C/FreeRTOS and a Model-X
+driver. Its hardware behavior is not yet validated. ESP32 vision reception,
+robot telemetry, Pi motion commands and integrated control are **still to implement**.
 TCP on a local IP network is the initial bench observation transport; validate
 the final robot link before adopting it for control.
 

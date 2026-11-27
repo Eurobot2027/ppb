@@ -32,6 +32,7 @@ Format reference: [AGENTS.md](https://agents.md/).
 | `docs/history/` | Recovery inventory, manifests, incremental Git bundle and readable patches |
 | `tools/` | Ancestor history capture/restoration utilities |
 | `tests/` | Offline vision checks and real ROS integration test |
+| `dc_motor_control/` | Standalone ESP-IDF C/FreeRTOS motor bench firmware and USB keyboard/encoder plotter; independent of ROS |
 | `electronics/`, `gripper/`, `ultrasonic sensor/` | Historical hardware documents and sketches, with reuse limitations |
 
 Read [README.md](README.md) and the relevant subsystem guide before editing.
@@ -67,6 +68,14 @@ ros2 launch ppb_vision pi_vision.launch.py
 - Keep launch files portable: inherit the host user/display, preserve existing
   resource paths, and never kill unrelated simulator processes.
 
+The standalone `dc_motor_control/` project uses native **ESP-IDF v5.4.3**, not
+colcon or Arduino. From that folder in an ESP-IDF environment, run
+`idf.py set-target esp32s3` then `idf.py build`. Read its README before changing GPIOs, octal-flash
+settings, driver states or serial transport. Do not flash/run hardware as a
+software validation step. Its offline checks are
+`python3 -m pytest -q dc_motor_control/tests` from the root and the host C logic
+check in its README.
+
 ## Implementation conventions
 
 - Match nearby Python style and keep changes focused. Reuse shared image and
@@ -97,8 +106,9 @@ ros2 launch ppb_vision pi_vision.launch.py
 - The ESP32 bridge sends **observations**, not motor commands. Successful socket
   writes are not receiver acknowledgements. Preserve message framing, bounded
   buffering, expiry and reconnect behavior; document protocol changes.
-- ESP32 firmware, local control loops, telemetry and actual hardware integration
-  are unfinished. Do not present old Arduino sketches as working ESP32 firmware,
+- Integrated ESP32 firmware, closed-loop control and actual hardware integration
+  are unfinished; the standalone motor project is bench code awaiting hardware
+  validation. Do not present old Arduino sketches as working ESP32 firmware,
   or run real actuators merely to verify software. Keep real hardware commands
   separate from replay/simulation tests.
 

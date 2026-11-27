@@ -51,7 +51,10 @@ ros2 launch ppb_vision pi_vision.launch.py
 
 See [ROS 2 setup and topics](camera/ROS2.md) for Pi/libcamera compatibility,
 calibration, USB/image replay, the frame-capture service and optional ESP32 bridge.
-Actual Pi capture and ESP32 firmware still need hardware validation.
+Actual Pi capture and ESP32 integration still need hardware validation.
+Standalone ESP32-S3 motor bench firmware and a laptop keyboard/encoder plotter
+are available in [dc_motor_control](dc_motor_control/README.md); they do not
+implement the Pi observation receiver or integrated robot control.
 
 ## Documentation by subsystem
 
@@ -64,6 +67,7 @@ Actual Pi capture and ESP32 firmware still need hardware validation.
 | [recovery archive](docs/history/README.md) | Branch/stash inventory and restoration commands |
 | [legacy ROS package](mam_eurobot_2026/README.md) | Simulation status and subsystem links |
 | [electronics](electronics/README.md) | Existing documents and ESP32 redesign considerations |
+| [DC motor control](dc_motor_control/README.md) | ESP-IDF C/FreeRTOS, Model-X driver, USB keyboard control and encoder plots |
 | [gripper](gripper/README.md) | Historical sketch status and replacement interface |
 | [ultrasonic sensor](<ultrasonic sensor/README.md>) | PID progression, limitations and ESP32 porting |
 | [recovered experiments](legacy/README.md) | Unmerged code outside the active runtime |
@@ -78,8 +82,8 @@ Actual Pi capture and ESP32 firmware still need hardware validation.
    at the exact runtime resolution and crop.
 3. Measure detection and pose errors under field lighting; retain images and logs.
 4. Implement the ESP32 receiver, sensor telemetry, local motor loops, command
-   expiry and stop behavior. TCP output here is **observation data**; working
-   ESP32 firmware and motor-control integration are still to implement.
+   expiry and stop behavior. TCP output here is **observation data**; the standalone
+   motor bench project still needs hardware validation and robot integration.
 5. Choose the 2027 drivetrain/end effector, then adapt localization, maps and
    strategy. Old CAD, pin assignments, PID gains and crate logic are historical.
 
