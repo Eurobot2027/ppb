@@ -10,7 +10,7 @@
 
 #define MOTOR_PWM_HZ 10000
 #define MOTOR_PWM_BITS 10
-#define MOTOR_DUTY_PERCENT 25  /* Open-loop duty, NOT a current or speed limit. */
+#define MOTOR_DUTY_PERCENT 100  /* Open-loop duty, NOT a current or speed limit. */
 #define CONTROL_PERIOD_MS 10
 #define TELEMETRY_PERIOD_MS 50
 #define COMMAND_TIMEOUT_MS 500
