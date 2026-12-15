@@ -32,7 +32,8 @@ the separate world/localization pipeline.
 | `camera.capture` | Fresh unannotated photos; refuses an existing capture directory |
 | `camera.calibrate` | Offline checkerboard calibration to JSON with dimensions/RMS; refuses to overwrite |
 | `camera.pi_vision` | Headless ArUco observations, optional measured pose and optional TCP output |
-| `camera.pi_path` | ArUco-to-ArUco A* overlay streamed as MJPEG for SSH viewing |
+| `camera.pi_path` | ArUco-to-ArUco A* overlay streamed as MJPEG for SSH viewing; image-space or, with calibration, metric on the floor |
+| `camera.floor_planning` | Floor frame from a flat reference marker, metric A* with robot clearance, perspective overlay |
 
 The detector reuses dictionary/detection/pose helpers from `aruco_pose_viewer.py`,
 including their OpenCV compatibility support. It does not use the inherited
@@ -112,6 +113,35 @@ Ctrl+C stops the stream. MJPEG uses more bandwidth than H.264; lower `--jpeg-qua
 For camera-free replay, `--image /path/to/640x480.png` emits one annotated JPEG;
 `--frames N` limits a live run. Pi capture and WiFi latency still need hardware
 validation for this new script.
+
+## Metric floor route
+
+With a calibration and the measured marker size, `camera.pi_path` plans in metres on
+the floor instead of in pixels. A **reference marker** (default ID 5) lies flat on the
+floor and does not move; its frame defines the floor (origin at its center, z up). The
+start marker lies flat on top of the robot; the goal marker lies flat on the floor.
+Every other visible marker is an obstacle.
+
+```bash
+python3 -m camera.pi_path 1 2 --calibration camera/runs/pi-640x480-a2.json \
+  --marker-length-m 0.095 --robot-length-m 0.395 --robot-width-m 0.25 \
+  | ffplay -f mjpeg -framerate 15 -an -i -
+```
+
+- The robot is a circle enclosing its footprint: radius = half the footprint diagonal
+  plus `--clearance-m` (default 0.02). Robot sizes are options, not constants.
+- `--obstacle-size-m` is the side of the square object each obstacle marker stands
+  for (default: the marker length); it is treated as its enclosing circle.
+- The top-of-robot marker is projected straight down onto the floor plane. Its height
+  above the floor is shown on the overlay; compare it with the robot height.
+- The overlay shows the route (cyan), the robot clearance circle (magenta) and the
+  inflated obstacles (orange), drawn in perspective on the floor.
+- `--cell-m` (default 0.01) sets the grid; `--reference-id` changes the floor marker.
+
+Positions are relative to the reference marker, not Eurobot field coordinates. All
+markers must share one measured size. A single reference marker's tilt error grows
+with distance from it; use a large, flat reference near the planning area. Unmarked
+obstacles remain invisible and no motor commands are sent.
 
 ## Calibrate your actual Pi camera
 
