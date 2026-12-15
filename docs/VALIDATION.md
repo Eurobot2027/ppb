@@ -78,3 +78,28 @@ from outside the source tree. The legacy demo's CLI help also loaded successfull
 No ROS adapter, entry point or launch configuration changed; no new Humble build
 or ROS integration run was performed. Pi camera capture, WiFi latency, physical
 obstacle clearance and robot navigation remain unvalidated for this new preview.
+
+## Metric floor route on the Pi — 15 December 2026
+
+Hardware: Raspberry Pi 5 with Camera Module 3 Wide (`imx708_wide`), Picamera2 at
+640×480, camera hand-held/propped (no fixed mount). Laptop viewed the MJPEG stream
+over SSH with `ffplay`.
+
+**Calibration** (`camera.capture` + `camera.calibrate`): 8×6 inner-corner board,
+measured square 0.0222 m. A first set gave RMS 2.8 px and was discarded; a retake
+with blurred/cut-off frames removed used 20 images, RMS 0.098 px. The JSON lives
+only on the Pi under the Git-ignored `camera/runs/pi-640x480-a2.json`. Autofocus was
+not locked; recalibrate if focus drifts.
+
+**Pose checks** (`camera.pi_vision`, marker side 0.095 m): depth 0.596 m against
+~0.605 m tape; two flat markers 0.405 m apart computed as 0.405 m.
+
+**Floor route** (`camera.pi_path --calibration`, reference ID 5 flat on the floor,
+ID 1 flat on a 0.395 × 0.25 × 0.15 m box, ID 2 goal): robot-marker height shown
+as 0.149 m; obstacle-free route 0.74 m against 0.74–0.745 m tape.
+
+`python3 -m pytest -q tests/test_floor_planning.py tests/test_pi_path.py` on the Pi
+(Python 3.13): **17 passed** after fixing a nested `pytest.approx` in the new test.
+The full suite and ROS were not run. Not yet checked live: obstacle detours,
+accuracy away from the reference marker, a fixed camera mount, and any robot
+motion. Routes on the 8-neighbor grid appear as staircases on diagonals.
