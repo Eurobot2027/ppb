@@ -96,7 +96,7 @@ def test_floor_route_failures_are_explicit():
     scene = [flat(5, 0, 0), flat(1, 0, 0), flat(2, 0.5, 0)]
     route, error, info = plan(scene)
     assert error is None and route == [(0, 0), (0.5, 0)]
-    assert to_floor(scene[0]["pose"], [[0.2, 0.1, 1.3]]) == pytest.approx([[0.2, 0.1, 0.3]])
+    assert to_floor(scene[0]["pose"], [[0.2, 0.1, 1.3]])[0] == pytest.approx([0.2, 0.1, 0.3])
     assert "Floor reference marker 5 not visible" in plan(scene[1:])[1]
     unposed = scene[:2] + [dict(scene[2], pose=None)]
     assert "Goal marker 2 has no metric pose" in plan(unposed)[1]
